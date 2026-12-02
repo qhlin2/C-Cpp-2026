@@ -53,14 +53,14 @@ int check(int board[N][N],int r,int c,int player){
         int count=1;
         int dr=dir[i][0],dc=dir[i][1];
         int nr=r+dr,nc=c+dc;
-        while (nr>=0&&nr<=N&&nc>=0&&nc<=N&&board[nr][nc]==player){
+        while (nr>=0&&nr<N&&nc>=0&&nc<N&&board[nr][nc]==player){
             count++;
             nr+=dr;
             nc+=dc;
         }
         dr=-dir[i][0],dc=-dir[i][1];
         nr=r+dr,nc=c+dc;
-        while (nr>=0&&nr<=N&&nc>=0&&nc<=N&&board[nr][nc]==player){
+        while (nr>=0&&nr<N&&nc>=0&&nc<N&&board[nr][nc]==player){
             count++;
             nr+=dr;
             nc+=dc;

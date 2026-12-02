@@ -30,17 +30,19 @@ int generateMoves(int board[N][N],int aiplayer,int humanplayer,Move moves[],int 
         moves[0].score=0;
         return 1;
     }
+    /* 先把所有候选点收齐再排序，否则按行扫描时收满就被截断，
+       棋盘下方的防守点会永远进不了候选列表 */
     for(int i=0;i<N;i++){
         for(int j=0;j<N;j++){
             if (board[i][j]==EMPTY && hasnear(board,i,j)){
+                if (count >= N*N) break;          /* 理论上不会触发，防越界 */
                 moves[count].r=i;
                 moves[count].c=j;
                 moves[count].score=evaluatemove(board,i,j,aiplayer,humanplayer);
                 count++;
-                if (count>=50) break;
             }
         }
-        if(count>=50) break;
+        if (count >= N*N) break;
     }
     for(int i=0;i<count-1;i++){
         for (int j=0;j<count-i-1;j++){

@@ -90,12 +90,12 @@ void startAIGame(void){
     }
     
     // 难度选择
-    printf("请选择 AI 难度 (1.简单(深度2)  2.普通(深度3)  3.困难(深度4)): ");
+    printf("请选择 AI 难度 (1.简单(深度2)  2.普通(深度3)  3.困难(深度4)) 4.地狱(深度5): ");
     scanf("%d", &choice);
     while(getchar() != '\n');
     if (choice == 1) depth = 2;
     else if (choice == 3) depth = 4;
-    
+    else if (choice == 4) depth = 5;
     printf("\n设置完成即将开始游戏...\n按回车键继续...");
     getchar(); // 暂停
 

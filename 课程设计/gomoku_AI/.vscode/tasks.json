@@ -1,0 +1,50 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build: gui",
+      "detail": "编译 raylib 版 GUI -> gomoku_gui.exe (Ctrl+Shift+B 默认任务)",
+      "type": "process",
+      "command": "gcc",
+      "args": [
+        "-std=c11", "-O2",
+        "-o", "gomoku_gui.exe",
+        "gui_main.c", "board.c", "eval.c", "move.c", "search.c",
+        "-I", "third_party/raylib/include",
+        "third_party/raylib/lib/libraylib.a",
+        "-lopengl32", "-lgdi32", "-lwinmm"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": { "PATH": "D:\\mingw64_new\\mingw64\\bin;${env:PATH}" }
+      },
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "build: console",
+      "detail": "编译控制台版 -> gomoku_console.exe",
+      "type": "process",
+      "command": "gcc",
+      "args": [
+        "-std=c11", "-O2",
+        "-o", "gomoku_console.exe",
+        "board.c", "eval.c", "move.c", "search.c", "game.c", "main.c"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": { "PATH": "D:\\mingw64_new\\mingw64\\bin;${env:PATH}" }
+      },
+      "group": "build",
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "build: all",
+      "detail": "控制台版 + GUI 版一起编译",
+      "dependsOrder": "sequence",
+      "dependsOn": ["build: console", "build: gui"],
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
+}
