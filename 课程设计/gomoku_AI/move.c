@@ -30,50 +30,38 @@ int generateMoves(int board[N][N],int aiplayer,int humanplayer,Move moves[],int 
         moves[0].score=0;
         return 1;
     }
-    /* 先把所有候选点收齐再排序，否则按行扫描时收满就被截断，
-       棋盘下方的防守点会永远进不了候选列表 */
+    /* 收齐候选点：打分时顺手判“对手下这里会不会直接成五”，
+       省掉原来“先排一遍、再全场扫一遍、再排一遍”的重复工作 */
     for(int i=0;i<N;i++){
         for(int j=0;j<N;j++){
             if (board[i][j]==EMPTY && hasnear(board,i,j)){
                 if (count >= N*N) break;          /* 理论上不会触发，防越界 */
-                moves[count].r=i;
-                moves[count].c=j;
-                moves[count].score=evaluatemove(board,i,j,aiplayer,humanplayer);
+                int s = evaluatemove(board,i,j,aiplayer,humanplayer);
+                board[i][j] = humanplayer;
+                if (check(board,i,j,humanplayer)) s = 99999999;  /* 对手绝杀点，顶到最前 */
+                board[i][j] = EMPTY;
+                moves[count].r = i;
+                moves[count].c = j;
+                moves[count].score = s;
                 count++;
             }
         }
         if (count >= N*N) break;
     }
-    for(int i=0;i<count-1;i++){
-        for (int j=0;j<count-i-1;j++){
-            if(moves[j].score<moves[j+1].score){
-                Move temp=moves[j];
-                moves[j]=moves[j+1];
-                moves[j+1]=temp;
-            }
-        }
-    }
-    for (int i = 0; i < count; i++) {
-        int tr = moves[i].r, tc = moves[i].c;
-        board[tr][tc] = humanplayer;
-        if (check(board, tr, tc, humanplayer)) {
-            // 如果人类下这里能赢，给这个点加上无法超越的高分
-            moves[i].score = 99999999;
-        }
-        board[tr][tc] = EMPTY;
-    }
 
-    // 重新排一次序，让刚加了分的绝杀点跑到最前面
-    for (int i = 0; i < count - 1; i++) {
-        for (int j = 0; j < count - i - 1; j++) {
-            if (moves[j].score < moves[j + 1].score) {
-                Move temp = moves[j];
-                moves[j] = moves[j + 1];
-                moves[j + 1] = temp;
-            }
+    /* 只挑出前 maxmoves 个，不整体排序：O(K*n) 而不是 O(n^2)。
+       这些点本来就要按分数从高到低看，挑出来的前 K 个和全排序后的前 K 个一致。 */
+    int keep = (count > maxmoves) ? maxmoves : count;
+    for (int k = 0; k < keep; k++) {
+        int best = k;
+        for (int j = k + 1; j < count; j++)
+            if (moves[j].score > moves[best].score) best = j;
+        if (best != k) {
+            Move temp = moves[k];
+            moves[k] = moves[best];
+            moves[best] = temp;
         }
     }
-
-    return (count > maxmoves) ? maxmoves : count;
+    return keep;
     
 }

@@ -77,6 +77,20 @@ static const int PATTERN_SCORE[PT_MAX] = {
     0, 2, 6, 60, 80, 800, 1000, 10000, 100000
 };
 static int pattern_dir(int board[N][N],int r,int c,int dr,int dc,int player){
+    /* 快路径：这一条线 11 格全在盘内、且除中心外一个子都没有 ——
+       那么无论怎么滑窗，都只可能是“单子”(PT_ONE)，直接返回，省掉建数组和滑窗。
+       注意必须先确认 11 格都在盘内：贴着边时出界格算“堵”，结果可能变成 PT_NONE。 */
+    int er = r + 5*dr, sr = r - 5*dr;
+    int ec = c + 5*dc, sc = c - 5*dc;
+    if (er >= 0 && er < N && sr >= 0 && sr < N && ec >= 0 && ec < N && sc >= 0 && sc < N) {
+        int any = 0;
+        for (int i = -5; i <= 5; i++) {
+            if (i == 0) continue;
+            if (board[r + i*dr][c + i*dc] != EMPTY) { any = 1; break; }
+        }
+        if (!any) return PT_ONE;
+    }
+
     int line[11];
     for (int i=-5;i<=5;i++){
         int nr=r+i*dr,nc=c+i*dc;
@@ -133,7 +147,7 @@ int evaluatemove(int board[N][N], int r, int c, int aiplayer, int humanplayer){
         return 85000000;
 
     if (hu[PT_FOUR])        return 70000000;
-    if (ai[PT_FOUR])        return 60000000;
+    if (ai[PT_FOUR])        return 45000000;
     if (hu[PT_OPEN_THREE])  return 50000000;
     if (ai[PT_OPEN_THREE])  return 40000000;
 
